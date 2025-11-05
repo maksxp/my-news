@@ -12,6 +12,7 @@ async function start() {
     .setDescription('REST API SWAGGER')
     .addTag('OKR')
     .setVersion('1.0.0')
+    .addBearerAuth()
     .build();
 
   const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
