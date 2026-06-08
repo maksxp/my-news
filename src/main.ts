@@ -18,6 +18,8 @@ async function start() {
   const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('/api/docs', app, swaggerDocument);
 
+  app.enableCors();
+
   await app.listen(PORT, () => {
     console.log('STARTED ON PPP ', PORT);
   })

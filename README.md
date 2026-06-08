@@ -2,8 +2,8 @@
 locate .development.env and .production.env in root folder (the same level as package.json and Dockerfile)
 
 ## Development and deployment
-FOR DEV: docker-compose --env-file .development.env -f docker-compose.development.yml up --build
-FOR PROD: docker-compose --env-file .production.env -f docker-compose.production.yml up --build
+FOR DEV: docker compose --env-file .development.env -f docker-compose.development.yml up --build
+FOR PROD: docker compose --env-file .production.env -f docker-compose.production.yml up --build
 
 ## Connecting to DB in Docker Container
 psql -h localhost -p ${PORT} -U ${POSTGRES_USER} -d ${POSTGRES_DB}

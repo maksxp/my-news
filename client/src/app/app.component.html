@@ -1,0 +1,340 @@
+<div class="min-h-screen bg-slate-950 text-slate-100" style="font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace, sans-serif">
+
+  <!-- Header -->
+  <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></div>
+      <h1 class="text-base font-semibold text-white tracking-wide">My News — API Tester</h1>
+      <span class="text-xs text-slate-500 bg-slate-800 border border-slate-700 px-2 py-0.5 rounded">NestJS · PostgreSQL</span>
+    </div>
+    <div class="flex items-center gap-2 text-sm">
+      <span class="text-slate-500 text-xs">base url</span>
+      <code class="text-emerald-400 bg-slate-800 border border-slate-700 px-2 py-0.5 rounded text-xs">http://localhost:5000</code>
+    </div>
+  </header>
+
+  <!-- Token bar -->
+  @if (token) {
+    <div class="bg-emerald-950/40 border-b border-emerald-900/60 px-6 py-2.5 flex items-center gap-3">
+      <span class="text-xs font-semibold text-emerald-400 shrink-0">● Authenticated</span>
+      <code class="text-emerald-300/80 text-xs bg-emerald-950/60 border border-emerald-900/60 px-2 py-0.5 rounded flex-1 overflow-hidden text-ellipsis whitespace-nowrap">{{ token }}</code>
+      <button
+        (click)="logout()"
+        class="shrink-0 text-xs text-red-400 hover:text-red-300 border border-red-900/60 hover:border-red-700 px-2.5 py-0.5 rounded transition-colors cursor-pointer">
+        Clear Token
+      </button>
+    </div>
+  }
+
+  <!-- Tab nav -->
+  <nav class="bg-slate-900/50 border-b border-slate-800 px-6 flex gap-0.5">
+    @for (tab of tabs; track tab.id) {
+      <button
+        (click)="activeTab = tab.id"
+        class="px-4 py-3 text-xs font-medium border-b-2 transition-colors cursor-pointer"
+        [class]="activeTab === tab.id
+          ? 'border-blue-500 text-blue-400'
+          : 'border-transparent text-slate-500 hover:text-slate-300'">
+        {{ tab.label }}
+      </button>
+    }
+  </nav>
+
+  <!-- Content -->
+  <main class="max-w-6xl mx-auto px-6 py-8 space-y-6">
+
+    <!-- AUTH -->
+    @if (activeTab === 'auth') {
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Login -->
+        <div class="bg-slate-900 rounded-xl border border-slate-800 p-6 space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold bg-blue-600 text-white px-2 py-0.5 rounded">POST</span>
+            <code class="text-slate-300 text-sm">/auth/login</code>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs text-slate-500 mb-1 block">email</label>
+              <input
+                [(ngModel)]="loginEmail"
+                type="email"
+                placeholder="user@example.com"
+                class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500 transition-colors" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-500 mb-1 block">password</label>
+              <input
+                [(ngModel)]="loginPassword"
+                type="password"
+                placeholder="••••••••"
+                class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500 transition-colors" />
+            </div>
+          </div>
+          <button
+            (click)="login()"
+            [disabled]="loginLoading"
+            class="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium py-2 rounded transition-colors cursor-pointer">
+            {{ loginLoading ? 'Sending…' : 'Send Request' }}
+          </button>
+          @if (loginResponse !== null) {
+            <div>
+              <div class="text-xs text-slate-500 mb-1.5">Response</div>
+              <pre class="bg-slate-950 border border-slate-800 rounded p-3 text-xs text-emerald-300 overflow-auto max-h-52 leading-relaxed">{{ json(loginResponse) }}</pre>
+            </div>
+          }
+        </div>
+
+        <!-- Register -->
+        <div class="bg-slate-900 rounded-xl border border-slate-800 p-6 space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold bg-violet-600 text-white px-2 py-0.5 rounded">POST</span>
+            <code class="text-slate-300 text-sm">/auth/register</code>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs text-slate-500 mb-1 block">email</label>
+              <input
+                [(ngModel)]="registerEmail"
+                type="email"
+                placeholder="new@example.com"
+                class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-violet-500 transition-colors" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-500 mb-1 block">password (6–16 chars)</label>
+              <input
+                [(ngModel)]="registerPassword"
+                type="password"
+                placeholder="••••••••"
+                class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-violet-500 transition-colors" />
+            </div>
+          </div>
+          <button
+            (click)="register()"
+            [disabled]="registerLoading"
+            class="w-full bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium py-2 rounded transition-colors cursor-pointer">
+            {{ registerLoading ? 'Sending…' : 'Send Request' }}
+          </button>
+          @if (registerResponse !== null) {
+            <div>
+              <div class="text-xs text-slate-500 mb-1.5">Response</div>
+              <pre class="bg-slate-950 border border-slate-800 rounded p-3 text-xs text-emerald-300 overflow-auto max-h-52 leading-relaxed">{{ json(registerResponse) }}</pre>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ARTICLES -->
+    @if (activeTab === 'articles') {
+      <div class="space-y-6">
+
+        <div class="bg-slate-900 rounded-xl border border-slate-800 p-6 space-y-4">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold bg-emerald-700 text-white px-2 py-0.5 rounded">GET</span>
+            <code class="text-slate-300 text-sm">/articles</code>
+            <span class="text-xs text-slate-500">— public, no auth required</span>
+          </div>
+          <button
+            (click)="getArticles()"
+            [disabled]="articlesLoading"
+            class="bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-5 py-2 rounded transition-colors cursor-pointer">
+            {{ articlesLoading ? 'Loading…' : 'Send Request' }}
+          </button>
+          @if (articlesResponse !== null) {
+            <div>
+              <div class="text-xs text-slate-500 mb-1.5">Response</div>
+              <pre class="bg-slate-950 border border-slate-800 rounded p-3 text-xs text-emerald-300 overflow-auto max-h-72 leading-relaxed">{{ json(articlesResponse) }}</pre>
+            </div>
+          }
+        </div>
+
+        <div class="bg-slate-900 rounded-xl border border-slate-800 p-6 space-y-4">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold bg-blue-600 text-white px-2 py-0.5 rounded">POST</span>
+            <code class="text-slate-300 text-sm">/articles</code>
+            <span class="text-xs text-amber-500/80">— requires auth (USER or ADMIN role)</span>
+          </div>
+          @if (!token) {
+            <p class="text-xs text-amber-500/70 bg-amber-950/30 border border-amber-900/40 rounded px-3 py-2">
+              ⚠ Login first to set the Bearer token
+            </p>
+          }
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs text-slate-500 mb-1 block">title (min 3 chars)</label>
+              <input
+                [(ngModel)]="newArticleTitle"
+                placeholder="Article title"
+                class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500 transition-colors" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-500 mb-1 block">content (min 13 chars)</label>
+              <textarea
+                [(ngModel)]="newArticleContent"
+                rows="3"
+                placeholder="Article content…"
+                class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500 transition-colors resize-none"></textarea>
+            </div>
+            <div>
+              <label class="text-xs text-slate-500 mb-1 block">image url (optional)</label>
+              <input
+                [(ngModel)]="newArticleImage"
+                placeholder="https://example.com/image.jpg"
+                class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500 transition-colors" />
+            </div>
+          </div>
+          <button
+            (click)="createArticle()"
+            [disabled]="createArticleLoading"
+            class="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-5 py-2 rounded transition-colors cursor-pointer">
+            {{ createArticleLoading ? 'Sending…' : 'Send Request' }}
+          </button>
+          @if (createArticleResponse !== null) {
+            <div>
+              <div class="text-xs text-slate-500 mb-1.5">Response</div>
+              <pre class="bg-slate-950 border border-slate-800 rounded p-3 text-xs text-emerald-300 overflow-auto max-h-52 leading-relaxed">{{ json(createArticleResponse) }}</pre>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- USERS -->
+    @if (activeTab === 'users') {
+      <div class="space-y-6">
+
+        <div class="bg-slate-900 rounded-xl border border-slate-800 p-6 space-y-4">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold bg-emerald-700 text-white px-2 py-0.5 rounded">GET</span>
+            <code class="text-slate-300 text-sm">/users</code>
+            <span class="text-xs text-amber-500/80">— requires ADMIN role</span>
+          </div>
+          <button
+            (click)="getUsers()"
+            [disabled]="usersLoading"
+            class="bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-5 py-2 rounded transition-colors cursor-pointer">
+            {{ usersLoading ? 'Loading…' : 'Send Request' }}
+          </button>
+          @if (usersResponse !== null) {
+            <div>
+              <div class="text-xs text-slate-500 mb-1.5">Response</div>
+              <pre class="bg-slate-950 border border-slate-800 rounded p-3 text-xs text-emerald-300 overflow-auto max-h-72 leading-relaxed">{{ json(usersResponse) }}</pre>
+            </div>
+          }
+        </div>
+
+        <div class="bg-slate-900 rounded-xl border border-slate-800 p-6 space-y-4">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold bg-blue-600 text-white px-2 py-0.5 rounded">POST</span>
+            <code class="text-slate-300 text-sm">/users</code>
+            <span class="text-xs text-slate-500">— creates a user directly (no auth)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-slate-500 mb-1 block">email</label>
+              <input
+                [(ngModel)]="newUserEmail"
+                type="email"
+                placeholder="user@example.com"
+                class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500 transition-colors" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-500 mb-1 block">password (6–16 chars)</label>
+              <input
+                [(ngModel)]="newUserPassword"
+                type="password"
+                placeholder="••••••••"
+                class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500 transition-colors" />
+            </div>
+          </div>
+          <button
+            (click)="createUser()"
+            [disabled]="createUserLoading"
+            class="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-5 py-2 rounded transition-colors cursor-pointer">
+            {{ createUserLoading ? 'Sending…' : 'Send Request' }}
+          </button>
+          @if (createUserResponse !== null) {
+            <div>
+              <div class="text-xs text-slate-500 mb-1.5">Response</div>
+              <pre class="bg-slate-950 border border-slate-800 rounded p-3 text-xs text-emerald-300 overflow-auto max-h-52 leading-relaxed">{{ json(createUserResponse) }}</pre>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- COMMENTS -->
+    @if (activeTab === 'comments') {
+      <div class="space-y-6">
+
+        <div class="bg-slate-900 rounded-xl border border-slate-800 p-6 space-y-4">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold bg-emerald-700 text-white px-2 py-0.5 rounded">GET</span>
+            <code class="text-slate-300 text-sm">/comments/:articleId</code>
+            <span class="text-xs text-amber-500/80">— requires CUSTOMER role</span>
+          </div>
+          <div>
+            <label class="text-xs text-slate-500 mb-1 block">article id</label>
+            <input
+              [(ngModel)]="commentArticleId"
+              type="number"
+              placeholder="1"
+              class="w-32 bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition-colors" />
+          </div>
+          <button
+            (click)="getComments()"
+            [disabled]="commentsLoading"
+            class="bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-5 py-2 rounded transition-colors cursor-pointer">
+            {{ commentsLoading ? 'Loading…' : 'Send Request' }}
+          </button>
+          @if (commentsResponse !== null) {
+            <div>
+              <div class="text-xs text-slate-500 mb-1.5">Response</div>
+              <pre class="bg-slate-950 border border-slate-800 rounded p-3 text-xs text-emerald-300 overflow-auto max-h-72 leading-relaxed">{{ json(commentsResponse) }}</pre>
+            </div>
+          }
+        </div>
+
+        <div class="bg-slate-900 rounded-xl border border-slate-800 p-6 space-y-4">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold bg-blue-600 text-white px-2 py-0.5 rounded">POST</span>
+            <code class="text-slate-300 text-sm">/comments/:articleId</code>
+            <span class="text-xs text-amber-500/80">— requires CUSTOMER role</span>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs text-slate-500 mb-1 block">article id</label>
+              <input
+                [(ngModel)]="createCommentArticleId"
+                type="number"
+                placeholder="1"
+                class="w-32 bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500 transition-colors" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-500 mb-1 block">content (min 13 chars)</label>
+              <textarea
+                [(ngModel)]="createCommentContent"
+                rows="3"
+                placeholder="Comment content…"
+                class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500 transition-colors resize-none"></textarea>
+            </div>
+          </div>
+          <button
+            (click)="createComment()"
+            [disabled]="createCommentLoading"
+            class="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-5 py-2 rounded transition-colors cursor-pointer">
+            {{ createCommentLoading ? 'Sending…' : 'Send Request' }}
+          </button>
+          @if (createCommentResponse !== null) {
+            <div>
+              <div class="text-xs text-slate-500 mb-1.5">Response</div>
+              <pre class="bg-slate-950 border border-slate-800 rounded p-3 text-xs text-emerald-300 overflow-auto max-h-52 leading-relaxed">{{ json(createCommentResponse) }}</pre>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+  </main>
+</div>
